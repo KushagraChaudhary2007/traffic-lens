@@ -1,0 +1,79 @@
+@media (max-width: 1050px) {
+    .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .journey-dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .analysis-panels {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .map-panel {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 720px) {
+    .navbar nav {
+        display: none;
+    }
+
+    .page-container {
+        width: 92%;
+    }
+
+    .page-heading {
+        padding-top: 38px;
+    }
+
+    .form-grid,
+    .statistics-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .route-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #map {
+        height: 360px;
+    }
+
+    .tracking-stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .analysis-panels,
+    .feature-grid,
+    .how-it-works > div {
+        grid-template-columns: 1fr;
+    }
+
+    .home-hero {
+        padding: 65px 0 45px;
+    }
+}
+
+@media (max-width: 440px) {
+    .form-grid,
+    .statistics-grid,
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .journey-form-section,
+    .panel {
+        padding: 17px;
+    }
+
+    .primary-button {
+        width: 100%;
+    }
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Traffic Lens | AI Traffic Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+</head>
+<body class="app-shell">
+    <header class="navbar">
+        <a class="brand" href="/" aria-label="Traffic Lens home">
+            <img class="brand-logo" src="{{ url_for('static', filename='images/traffic-lens-logo.jpg') }}" alt="Traffic Lens logo">
+            <span>Traffic Lens</span>
+        </a>
+        <nav aria-label="Main navigation">
+            <a class="is-active" href="/">Home</a>
+            <a href="/journey-analyzer">Journey Analyzer</a>
+        </nav>
+        <button class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">
+            Theme
+        </button>
+    </header>
+
+    <main class="page-container home-page">
+        <section class="home-hero">
+            <p class="eyebrow">PREDICT · PLAN · PROCEED</p>
+            <h1>Traffic intelligence for every journey.</h1>
+            <p>
+                Use machine learning and route analysis to anticipate congestion,
+                reduce travel uncertainty, and make a better departure decision.
+            </p>
+            <a class="primary-button" href="/journey-analyzer">
+                Analyze a journey
+                <span aria-hidden="true">&rarr;</span>
+            </a>
+        </section>
+
+        <section class="feature-grid" aria-label="Traffic Lens features">
+            <article>
+                <span>AI</span>
+                <h2>Traffic prediction</h2>
+                <p>Forecast light, moderate, or heavy traffic based on journey conditions.</p>
+            </article>
+            <article>
+                <span>Route</span>
+                <h2>Route intelligence</h2>
+                <p>Visualize the route with live distance and traffic-adjusted time estimates.</p>
+            </article>
+            <article>
+                <span>CO<sub>2</sub></span>
+                <h2>Travel impact</h2>
+                <p>Understand fuel cost, emissions, and the quality of every trip before you go.</p>
+            </article>
+        </section>
+
+        <section class="how-it-works panel">
+            <p class="eyebrow">HOW IT WORKS</p>
+            <h2>Turn a planned trip into useful context.</h2>
+            <div>
+                <article>
+                    <strong>01</strong>
+                    <span>Describe your route and conditions.</span>
+                </article>
+                <article>
+                    <strong>02</strong>
+                    <span>Receive an AI traffic forecast.</span>
+                </article>
+                <article>
+                    <strong>03</strong>
+                    <span>Choose the best time to travel.</span>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <span class="footer-brand">Traffic Lens</span>
+        <span class="footer-note">AI-powered traffic intelligence for better journeys.</span>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

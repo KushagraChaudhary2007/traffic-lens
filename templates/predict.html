@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Journey Analyzer | Traffic Lens</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/journey.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+</head>
+<body class="app-shell">
+    <header class="navbar">
+        <a class="brand" href="/" aria-label="Traffic Lens home">
+            <img class="brand-logo" src="{{ url_for('static', filename='images/traffic-lens-logo.jpg') }}" alt="Traffic Lens logo">
+            <span>Traffic Lens</span>
+        </a>
+        <nav aria-label="Main navigation">
+            <a href="/">Home</a>
+            <a class="is-active" href="/journey-analyzer">Journey Analyzer</a>
+        </nav>
+        <button class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">Theme</button>
+    </header>
+
+    <main class="page-container">
+        <section class="page-heading">
+            <p class="eyebrow">AI TRAFFIC INTELLIGENCE</p>
+            <h1>Plan the smarter way forward.</h1>
+            <p>Forecast congestion, map your trip, and make a better departure decision.</p>
+        </section>
+
+        <section class="journey-form-section" aria-labelledby="journey-form-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">JOURNEY SETUP</p>
+                    <h2 id="journey-form-title">Tell us about your trip</h2>
+                </div>
+            </div>
+            <form id="journeyForm" novalidate>
+                <div class="form-grid">
+                    <label class="location-field">
+                        From
+                        <span class="location-input-wrap">
+                            <input id="source" name="source" autocomplete="off" placeholder="Search an origin" required aria-autocomplete="list" aria-expanded="false" aria-controls="sourceSuggestions">
+                            <span class="location-spinner" aria-hidden="true"></span>
+                        </span>
+                        <button id="useCurrentLocation" class="current-location-button" type="button">
+                            Use current location
+                        </button>
+                        <input id="sourceLat" name="source_lat" type="hidden">
+                        <input id="sourceLon" name="source_lon" type="hidden">
+                        <span id="sourceSuggestions" class="location-suggestions" role="listbox"></span>
+                    </label>
+                    <label class="location-field">
+                        To
+                        <span class="location-input-wrap">
+                            <input id="destination" name="destination" autocomplete="off" placeholder="Search a destination" required aria-autocomplete="list" aria-expanded="false" aria-controls="destinationSuggestions">
+                            <span class="location-spinner" aria-hidden="true"></span>
+                        </span>
+                        <input id="destinationLat" name="destination_lat" type="hidden">
+                        <input id="destinationLon" name="destination_lon" type="hidden">
+                        <span id="destinationSuggestions" class="location-suggestions" role="listbox"></span>
+                    </label>
+                    <label>
+                        Departure time
+                        <input id="time" name="time" type="time" required>
+                    </label>
+                    <label>
+                        Day
+                        <select id="day" name="day">
+                            <option>Monday</option>
+                            <option>Tuesday</option>
+                            <option>Wednesday</option>
+                            <option>Thursday</option>
+                            <option>Friday</option>
+                            <option>Saturday</option>
+                            <option>Sunday</option>
+                        </select>
+                    </label>
+                    <label>
+                        Weather
+                        <select id="weather" name="weather">
+                            <option>Sunny</option>
+                            <option>Cloudy</option>
+                            <option>Rainy</option>
+                            <option>Foggy</option>
+                        </select>
+                    </label>
+                    <label>
+                        Vehicle
+                        <select id="vehicle" name="vehicle">
+                            <option>Bike</option>
+                            <option selected>Car</option>
+                            <option>Bus</option>
+                            <option>Truck</option>
+                        </select>
+                    </label>
+                </div>
+                <button class="primary-button" type="submit">Analyze journey <span aria-hidden="true">&rarr;</span></button>
+            </form>
+            <p id="formMessage" class="form-message" role="alert"></p>
+        </section>
+
+        <section class="kpi-grid" aria-label="Journey key performance indicators">
+            <article class="kpi-card">
+                <span class="kpi-icon">T</span>
+                <div><span class="kpi-label">Traffic</span><strong id="trafficValue">--</strong><small id="trafficSubtitle">Awaiting analysis</small></div>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-icon">C</span>
+                <div><span class="kpi-label">Confidence</span><strong id="confidenceValue">--</strong><small>Model certainty</small></div>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-icon">D</span>
+                <div><span class="kpi-label">Distance</span><strong id="distanceValue">--</strong><small>Calculated route</small></div>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-icon">E</span>
+                <div><span class="kpi-label">ETA</span><strong id="etaValue">--</strong><small>Traffic-adjusted</small></div>
+            </article>
+            <article id="scoreCard" class="kpi-card score-card">
+                <span class="kpi-icon">S</span>
+                <div><span class="kpi-label">Journey score</span><strong id="scoreValue">--</strong><small>Overall trip quality</small></div>
+            </article>
+        </section>
+
+        <section class="journey-dashboard">
+            <article class="map-panel panel">
+                <div class="panel-heading">
+                    <div><p class="eyebrow">INTERACTIVE ROUTE</p><h2>Your journey map</h2></div>
+                    <span id="routeStatus" class="status-badge">Ready</span>
+                </div>
+                <div class="map-stage">
+                    <div id="map" aria-label="Interactive journey route map"></div>
+                    <div id="mapLoadingState" class="map-loading-state" aria-live="polite">
+                        <span class="map-loading-spinner" aria-hidden="true"></span>
+                        <span id="mapLoadingText">Preparing map</span>
+                    </div>
+                </div>
+                <section id="journeyTrackingPanel" class="journey-tracking-panel" aria-live="polite">
+                    <div class="tracking-heading">
+                        <div>
+                            <p class="eyebrow">LIVE GPS TRACKING</p>
+                            <strong id="trackingStatus">Create a route to begin</strong>
+                        </div>
+                        <div class="tracking-actions">
+                            <button id="startJourneyButton" class="start-journey-button" type="button" disabled>Start Journey</button>
+                            <button id="stopJourneyButton" class="stop-journey-button" type="button" hidden>Stop</button>
+                        </div>
+                    </div>
+                    <p id="trackingMessage" class="tracking-message">Your device location will be requested only after you start.</p>
+                    <div class="tracking-progress"><span id="journeyProgressBar"></span></div>
+                    <div class="tracking-stat-grid">
+                        <div><span>Remaining</span><strong id="remainingDistance">--</strong></div>
+                        <div><span>ETA</span><strong id="liveEta">--</strong></div>
+                        <div><span>Average speed</span><strong id="liveSpeed">--</strong></div>
+                        <div><span>Progress</span><strong id="journeyProgress">--</strong></div>
+                    </div>
+                </section>
+            </article>
+            <aside class="analysis-panels">
+                <article class="panel"><p class="eyebrow">AI INSIGHTS</p><h2>What to expect</h2><ul id="insightsList" class="insight-list"><li>Your AI journey briefing will appear here.</li></ul></article>
+                <article class="panel recommendation-panel"><p class="eyebrow">RECOMMENDATION</p><h2 id="recommendationTitle">Ready when you are</h2><p id="recommendationBox">Complete the form to receive an AI-guided travel recommendation.</p><div class="departure-time"><span>Suggested departure</span><strong id="departureValue">--</strong></div></article>
+            </aside>
+        </section>
+
+        <section class="route-summary-section panel">
+            <p class="eyebrow">ROUTE SUMMARY</p>
+            <div class="route-summary-grid">
+                <article><span>Journey</span><strong id="routeName">--</strong></article>
+                <article><span>Congestion index</span><strong id="congestionValue">--</strong></article>
+                <article><span>Route reliability</span><strong id="reliabilityValue">--</strong></article>
+            </div>
+            <div class="congestion-gauge" aria-label="Congestion gauge">
+                <div class="gauge-labels"><span>Light traffic</span><strong id="congestionGaugeLabel">Awaiting route</strong><span>Heavy traffic</span></div>
+                <div class="gauge-track"><span id="congestionGaugeFill"></span></div>
+            </div>
+        </section>
+
+        <section class="statistics-section">
+            <div class="section-heading"><div><p class="eyebrow">JOURNEY STATISTICS</p><h2>Cost and impact estimate</h2></div></div>
+            <div class="statistics-grid">
+                <article><span>Fuel used</span><strong id="fuelUsed">--</strong></article><article><span>Fuel cost</span><strong id="fuelCost">--</strong></article><article><span>CO<sub>2</sub> emission</span><strong id="co2Emission">--</strong></article>
+                <article><span>Average speed</span><strong id="avgSpeed">--</strong></article><article><span>Time saved</span><strong id="timeSaved">--</strong></article><article><span>Journey score</span><strong id="statisticsScore">--</strong></article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer"><span class="footer-brand">Traffic Lens</span><span class="footer-note">AI-powered traffic intelligence for better journeys.</span></footer>
+    <div id="loadingOverlay" class="analysis-overlay"><section class="analysis-progress" aria-live="polite"><button id="closeAnalysis" class="close-analysis" type="button" aria-label="Close analysis overlay">Close</button><p class="eyebrow">AI JOURNEY ANALYSIS</p><h2>Building your journey intelligence</h2><ul id="analysisSteps"><li>Predicting traffic</li><li>Calculating route</li><li>Estimating fuel</li><li>Generating AI insights</li></ul><div class="progress-track"><span id="progressBar"></span></div></section></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/location-search.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/journey.js') }}"></script>
+</body>
+</html>
